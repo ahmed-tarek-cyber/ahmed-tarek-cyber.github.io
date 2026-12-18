@@ -397,7 +397,7 @@ To test our Windows monitoring setup against an intrusion, I simulated a multi-s
 
    ![Screenshot 63](/assets/img/SOC%20Home%20Lab/63.png)
 
-### SOC Phase 3: Mini-Incident Report: Windows RDP Intrusion
+### Phase 3: Report
 
 - **Target Host:** `Windows_Device` (Windows 11 \| `192.168.182.133` \| Agent ID: `001`)
 - **Attacker IP:** `192.168.182.128` (Kali Linux)
