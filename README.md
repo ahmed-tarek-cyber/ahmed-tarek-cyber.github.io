@@ -11,7 +11,7 @@ Personal technical blog, soc analysis projects, documenting hands-on labs, threa
 
 ## Contact
 
-- **LinkedIn:** [https://linkedin.com](https://linkedin.com)
+- **LinkedIn:** [linkedin.com/in/eng-ahmed-tarek2026](https://www.linkedin.com/in/eng-ahmed-tarek2026)
 - **Email:** [ahmed.tarek.cyber@gmail.com](mailto:ahmed.tarek.cyber@gmail.com)
 
 ## Site link
