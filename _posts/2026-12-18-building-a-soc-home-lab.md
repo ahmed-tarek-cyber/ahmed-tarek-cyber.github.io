@@ -28,10 +28,10 @@ To keep the environment isolated while allowing smooth communication between the
 
 ![Network Architecture Diagram](/assets/img/SOC%20Home%20Lab/1.png)
 
-- **Wazuh Server:** Ubuntu Server running the main SIEM stack.
+- **`Wazuh Server`:** Ubuntu Server running the main SIEM stack.
 - **`Windows_Device`:** Windows 11 Pro with RDP enabled, acting as the Windows endpoint.
 - **`Ubuntu_Device`:** Ubuntu Server with SSH enabled, acting as the Linux endpoint.
-- **Attacker Machine:** Kali Linux machine used to launch simulated attacks.
+- **`Attacker Machine`:** Kali Linux machine used to launch simulated attacks.
 
 > **Note:** This project does not walk through installing operating systems or configuring virtual machines step by step. I set up each machine from its ISO image so the focus stays on monitoring, log analysis, attack simulation, and response.
 {: .prompt-info }
@@ -76,11 +76,15 @@ Once the script finished, created the admin credentials, and opened the web dash
 
 To start collecting logs from the endpoints, I used the **Deploy new agent** page in the Wazuh Dashboard to generate the setup commands for both machines and connect them to `Wazuh_Server` (`192.168.182.130`).
 
-**Windows 11 (`Windows_Device`):** I picked the MSI option, entered the server IP and agent name, ran the generated PowerShell command as Administrator, and started the agent service:
+### **Windows 11 (`Windows_Device`):** 
+
+I picked the MSI option, entered the server IP and agent name, ran the generated PowerShell command as Administrator, and started the agent service:
 
 ![Deploy new agent page for Windows](/assets/img/SOC%20Home%20Lab/4.png)
 
-**Ubuntu Linux (`Ubuntu_Device`):** I picked the DEB amd64 option, entered the server IP and agent name, ran the generated Bash command, and started the agent service:
+### **Ubuntu Linux (`Ubuntu_Device`):** 
+
+I picked the DEB amd64 option, entered the server IP and agent name, ran the generated Bash command, and started the agent service:
 
 ![Deploy new agent page for Linux](/assets/img/SOC%20Home%20Lab/5.png)
 
@@ -92,7 +96,7 @@ After running the commands on both machines, I checked the dashboard and confirm
 
 By default Wazuh only stores logs that trigger an alert. However attackers often run standard administrative commands (such as `whoami` or `ipconfig`) that do not trigger alerts on their own. **Wazuh Archives** solves this blind spot by saving every raw log forwarded by the endpoints, allowing SOC analysts to perform proactive Threat Hunting and reconstruct the full story of an attack.
 
-**Implementation:**
+### **Implementation:**
 
 On `Wazuh_Server` I opened the terminal, navigated to `/var/ossec/etc`, and opened `ossec.conf` using `nano`:
 
@@ -135,7 +139,7 @@ Standard operating system logs often miss important details during an investigat
 
 I installed Sysmon on both endpoints and connected their logs to Wazuh so I could investigate activity across Windows and Linux:
 
-**Windows 11 (`Windows_Device`):**
+### **Windows 11 (`Windows_Device`):**
 
 First, I downloaded `Sysmon` and `sysmonconfig.xml`, extracted the Sysmon archive, and placed `sysmonconfig.xml` inside the extracted folder.
 
@@ -172,7 +176,9 @@ In **Discover**, I filtered for `agent.name: Windows_Device` and searched for `s
 
 ![Screenshot 14](/assets/img/SOC%20Home%20Lab/14.png)
 
-**Ubuntu Linux (`Ubuntu_Device`):** To get the same deep visibility on Ubuntu, I followed the official Microsoft `sysmonforlinux` steps to register the repository key and feed, update packages, and install `sysmonforlinux`.
+### **Ubuntu Linux (`Ubuntu_Device`):** 
+
+To get the same deep visibility on Ubuntu, I followed the official Microsoft `sysmonforlinux` steps to register the repository key and feed, update packages, and install `sysmonforlinux`.
 
 ![Screenshot 15](/assets/img/SOC%20Home%20Lab/15.png)
 
@@ -203,7 +209,9 @@ File Integrity Monitoring (FIM) watches files and directories in real time and t
 
 To test it, I created, edited, and deleted `test.txt` on both endpoints, then checked the captured events in Wazuh.
 
-**Windows 11 (`Windows_Device`):** First, I opened `ossec.conf` on `Windows_Device` to set up real-time monitoring on folders like `Desktop` and `Downloads`. I added two entries with real-time monitoring enabled.
+### **Windows 11 (`Windows_Device`):** 
+
+First, I opened `ossec.conf` on `Windows_Device` to set up real-time monitoring on folders like `Desktop` and `Downloads`. I added two entries with real-time monitoring enabled.
 
 ![Screenshot 17](/assets/img/SOC%20Home%20Lab/17.png)
 
@@ -214,7 +222,9 @@ To test it, I created, edited, and deleted `test.txt` on both endpoints, then ch
 
 Here is Wazuh catching all three actions on the test file.
 
-**Ubuntu Linux (`Ubuntu_Device`):** First, I opened `/var/ossec/etc/ossec.conf` on `Ubuntu_Device` using `nano` and added the real-time monitoring entry.
+### **Ubuntu Linux (`Ubuntu_Device`):** 
+
+First, I opened `/var/ossec/etc/ossec.conf` on `Ubuntu_Device` using `nano` and added the real-time monitoring entry.
 
 ![Screenshot 19](/assets/img/SOC%20Home%20Lab/19.png)
 
@@ -347,7 +357,7 @@ To test our Windows monitoring setup against an intrusion, I simulated a multi-s
 
    ![Screenshot 49](/assets/img/SOC%20Home%20Lab/49.png)
 
-2. **New User Creation (`wazuh-alerts-*`):** Filtering for `Windows_Device` (`192.168.182.133`) and searching for test2 in `wazuh-alerts-*` flagged the creation of the local test2 account (`Event ID 4720` / `Rule ID 60109`, level 8) performed under Subject Ahmed (`Logon ID: 0x23C29`), mapping the activity to MITRE ATT&CK `T1098` (Persistence — Account Manipulation).
+2. **New User Creation (`wazuh-alerts-*`):** Filtering for `Windows_Device` (`192.168.182.133`) and searching for test2 in `wazuh-alerts-*` flagged the creation of the local test2 account (`Event ID 4720` / `Rule ID 60109`, level 8) performed under Subject Ahmed (`Logon ID: 0x23C29`), mapping the activity to MITRE ATT&CK `T1098` (Persistence, Account Manipulation).
 
    ![Screenshot 50](/assets/img/SOC%20Home%20Lab/50.png)
 
@@ -391,13 +401,13 @@ To test our Windows monitoring setup against an intrusion, I simulated a multi-s
 
 - **Target Host:** `Windows_Device` (Windows 11 \| `192.168.182.133` \| Agent ID: `001`)
 - **Attacker IP:** `192.168.182.128` (Kali Linux)
-- **MITRE ATT&CK Tactics:** Credential Access (`T1110`), Persistence (`T1098` — Account Manipulation), Discovery (`T1033`, `T1087`)
+- **MITRE ATT&CK Tactics:** Credential Access (`T1110`), Persistence (`T1098`  Account Manipulation), Discovery (`T1033`, `T1087`)
 - **Chronological Timeline:**
 
     1. **Brute Force & Initial Access:** Multiple failed RDP logon attempts (`Event ID 4625`) from `192.168.182.128` targeting ahmed on `Windows_Device`, followed by a successful RDP logon (`Event ID 4624`).
     2. **Persistence & Escalation:** Creation of local account test2 (`Event ID 4720` / `Rule ID 60109`, mapped by Wazuh to `T1098` — Account Manipulation under Persistence) under Ahmed (`Logon ID: 0x23C29`), followed by adding the account (`memberSid` ending in `-1002`) to the local Administrators group (`Event ID 4732`, `Dec 10, 2026 @ 04:41:30.138`).
     3. **Session Tracking & Discovery:** Remote logon for test2 from `192.168.182.128` (Negotiate, showing Logon ID prefix `0x3E7...` in the Subject details of the logon capture), ending with a user-initiated logoff (`Event ID 4647`, `Logon ID: 0x6AC11A`). Activity within that session window correlates with Sysmon process creation logs (`Event ID 1`) in `wazuh-archives-*`, including `whoami` (`C:\Windows\System32\whoami.exe`, `ProcessId: 7108`, `T1033`, `Dec 10, 2026 @ 04:47:45.985`) and `net localgroup administrators` (spawned via `C:\Windows\System32\net1.exe`, `Dec 10, 2026 @ 04:49:24.654`), alongside `ipconfig` and `net user`.
-    4. **Remediation:** Administrator Ahmed (`Logon ID: 0x23C29`) removed the unauthorized test2 account (`Event ID 4726` — "A user account was deleted.") on `Windows_Device`.
+    4. **Remediation:** Administrator Ahmed (`Logon ID: 0x23C29`) removed the unauthorized test2 account (`Event ID 4726`  "A user account was deleted.") on `Windows_Device`.
 
 ## 13. Building a Custom Dashboard
 
